@@ -1,0 +1,48 @@
+# Entornos y binarios
+venv/
+.env
+.env.*
+*.env
+
+# Archivos temporales de Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Datos del proyecto
+data/raw/
+data/processed/
+data/*.db
+
+# Modelos y artefactos generados
+models/
+*.pkl
+*.joblib
+
+# Registros y salidas
+*.log
+
+# Cachés y metadatos
+.mypy_cache/
+.pytest_cache/
+.ipynb_checkpoints/
+.notebook/
+
+# Configuración de IDEs/editores
+.vscode/
+.idea/
+*.swp
+*~
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+
+# Informes generados automáticamente (opcional)
+reports/feature_selection_table.csv
+
+# Otros directorios que no quieres versionar
+__pypackages__/
+build/
+dist/
