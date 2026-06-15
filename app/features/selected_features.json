@@ -1,0 +1,53 @@
+{
+  "created_at": "2026-06-15T16:19:18.970017",
+  "source_dataset": "/Users/nicolasvargas/Desktop/Code/data science class university/final_project/data/processed/tracks_behavior_features_master.csv",
+  "target": "track_churned",
+  "selection_rule": "Keep features selected by at least 2 of 4 methods. If fewer than 5 survive, use top 5 by average rank.",
+  "selected_features": [
+    "is_in_top_medium_term",
+    "rank_score_medium_term",
+    "rank_score_change_long_to_medium",
+    "historical_rank_score_mean",
+    "album_release_age_years",
+    "historical_rank_score_min"
+  ],
+  "method_top_5": {
+    "anova_f_test": [
+      "is_in_top_medium_term",
+      "rank_score_medium_term",
+      "historical_rank_score_min",
+      "historical_rank_score_mean",
+      "rank_score_change_long_to_medium"
+    ],
+    "rfe_logistic_regression": [
+      "is_in_top_medium_term",
+      "rank_score_medium_term",
+      "album_release_age_years",
+      "artist_historical_top_strength",
+      "artist_count"
+    ],
+    "decision_tree": [
+      "is_in_top_medium_term",
+      "album_release_age_years",
+      "rank_score_change_long_to_medium",
+      "historical_rank_score_mean",
+      "rank_score_medium_term"
+    ],
+    "random_forest": [
+      "rank_score_medium_term",
+      "is_in_top_medium_term",
+      "historical_rank_score_min",
+      "rank_score_change_long_to_medium",
+      "historical_rank_score_mean"
+    ]
+  },
+  "excluded_to_avoid_leakage": [
+    "is_in_top_short_term",
+    "is_in_recently_played",
+    "currently_active",
+    "current_presence_count",
+    "rank_short_term",
+    "rank_score_short_term",
+    "track_churned as feature"
+  ]
+}
