@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Spotify Churn Lab</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  </head>
+  <body>
+    <div class="app-frame">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark"></span>
+          <div>
+            <strong>Spotify Churn Lab</strong>
+            <span>KNN Rotation Model</span>
+          </div>
+        </div>
+
+        <nav class="side-nav" aria-label="Dashboard sections">
+          <a href="#overview">Overview</a>
+          <a href="#predict">Predict</a>
+          <a href="#rotation">Rotation</a>
+          <a href="#tracks">Tracks</a>
+        </nav>
+
+        <div class="model-chip">
+          <span>Model</span>
+          <strong>{{ summary.metrics.get("f1", 0) | round(3) }} F1</strong>
+        </div>
+      </aside>
+
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Local snapshot dashboard</p>
+            <h1>Track Rotation Churn</h1>
+          </div>
+          <a class="ghost-link" href="/health">Health</a>
+        </header>
+
+        <section id="overview" class="metrics-grid" aria-label="Model and dataset summary">
+          <article class="metric">
+            <span>Total tracks</span>
+            <strong>{{ "{:,}".format(summary.total_tracks) }}</strong>
+          </article>
+          <article class="metric">
+            <span>Still active</span>
+            <strong>{{ "{:,}".format(summary.active_tracks) }}</strong>
+          </article>
+          <article class="metric">
+            <span>Churned</span>
+            <strong>{{ "{:,}".format(summary.churned_tracks) }}</strong>
+          </article>
+          <article class="metric">
+            <span>Churn rate</span>
+            <strong>{{ (summary.churn_rate * 100) | round(1) }}%</strong>
+          </article>
+        </section>
+
+        <section id="predict" class="workspace-grid">
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Predict</p>
+                <h2>Song Lookup</h2>
+              </div>
+            </div>
+
+            <form id="song-predict-form" class="stacked-form">
+              <label for="song-query">Song</label>
+              <input
+                id="song-query"
+                name="track_name"
+                list="song-list"
+                placeholder="Search local snapshot"
+                autocomplete="off"
+              >
+              <datalist id="song-list">
+                {% for song in song_options %}
+                  <option
+                    value="{{ song.track_name }} — {{ song.primary_artist_name }}"
+                    data-track-id="{{ song.track_id }}"
+                  ></option>
+                {% endfor %}
+              </datalist>
+              <button type="submit">Predict Churn</button>
+            </form>
+
+            <div id="prediction-result" class="result-box" aria-live="polite">
+              <span class="muted">No prediction yet.</span>
+            </div>
+          </article>
+        </section>
+
+        <section id="rotation" class="panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Rotation Movement</p>
+              <h2>Source Coverage</h2>
+            </div>
+          </div>
+
+          <div class="source-bars">
+            {% for label, count in summary.source_counts.items() %}
+              {% set width = (count / summary.max_source_count * 100) if summary.max_source_count else 0 %}
+              <div class="source-row">
+                <span>{{ label }}</span>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width: {{ width }}%"></div>
+                </div>
+                <strong>{{ "{:,}".format(count) }}</strong>
+              </div>
+            {% endfor %}
+          </div>
+        </section>
+
+        <section id="tracks" class="panel">
+          <div class="panel-heading panel-heading--split">
+            <div>
+              <p class="eyebrow">Local Songs</p>
+              <h2>Active and Churned Tracks</h2>
+            </div>
+
+            <div class="table-actions">
+              <input id="table-search" type="search" placeholder="Filter table">
+              <div class="segmented-control" aria-label="Track status filter">
+                <button class="segment is-active" data-status="all" type="button">All</button>
+                <button class="segment" data-status="active" type="button">Active</button>
+                <button class="segment" data-status="churned" type="button">Churned</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table id="tracks-table">
+              <thead>
+                <tr>
+                  <th>Track</th>
+                  <th>Status</th>
+                  <th>Probability</th>
+                  <th>Timeline</th>
+                  <th>Popularity</th>
+                  <th>Saved</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for track in tracks %}
+                  <tr
+                    data-status="{{ track.status }}"
+                    data-search="{{ (track.track_name ~ ' ' ~ track.artist ~ ' ' ~ track.album) | lower }}"
+                  >
+                    <td>
+                      <strong>{{ track.track_name }}</strong>
+                      <span>{{ track.artist }}</span>
+                    </td>
+                    <td>
+                      <span class="status-pill status-pill--{{ track.status }}">
+                        {{ track.status_label }}
+                      </span>
+                    </td>
+                    <td>{{ (track.churn_probability * 100) | round(1) }}%</td>
+                    <td>
+                      <div class="timeline-flags">
+                        <span class="{{ 'is-on' if track.is_in_top_long_term else '' }}">Long</span>
+                        <span class="{{ 'is-on' if track.is_in_top_medium_term else '' }}">Medium</span>
+                        <span class="{{ 'is-on' if track.is_in_top_short_term else '' }}">Short</span>
+                        <span class="{{ 'is-on' if track.is_in_recently_played else '' }}">Recent</span>
+                      </div>
+                    </td>
+                    <td>{{ track.popularity }}</td>
+                    <td>{{ "Yes" if track.is_saved else "No" }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      window.songOptions = {{ song_options | tojson }};
+    </script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>
