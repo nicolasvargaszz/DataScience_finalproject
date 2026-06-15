@@ -1,0 +1,12 @@
+services:
+  spotify-churn-app:
+    build: .
+    container_name: spotify-churn-app
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data/processed:/app/data/processed:ro
+      - ./models:/app/models:ro
+      - ./app/features:/app/app/features:ro
+    environment:
+      FLASK_ENV: production
