@@ -12,7 +12,6 @@ __pycache__/
 
 # Datos del proyecto
 data/raw/
-data/processed/
 data/*.db
 
 # Modelos y artefactos generados
@@ -40,7 +39,7 @@ models/
 Thumbs.db
 
 # Informes generados automáticamente (opcional)
-reports/feature_selection_table.csv
+
 
 # Otros directorios que no quieres versionar
 __pypackages__/

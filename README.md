@@ -100,6 +100,10 @@ python3 -m flask --app app.main run --host=0.0.0.0 --port=8000 --debug
 
 ## Setup from scratch (collecting your own data)
 
+> **Note for the Evaluator / Professor:**
+> 
+> All of my personal Spotify data used for this project has already been extracted and included in the repository inside the `data/raw/` folder. **You do not need to use your own Spotify API key, nor do you need to perform the OAuth setup or run the data collection scripts.** You can safely skip directly to running the notebooks or starting the dashboard app!
+
 ### 1. Create a Spotify app
 
 1. Go to [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) and create a new app
@@ -251,6 +255,33 @@ Selected by consensus across ANOVA F-test, RFE with Logistic Regression, Decisio
 | ROC AUC | 0.890 |
 
 The high recall (98.6%) means the model catches almost all churned songs. Full metrics: `models/knn_metrics.json`.
+
+---
+
+## 📊 Exploratory Data Analysis & Model Interpretation
+
+To better understand what makes a track churn and explain our model's performance, we generated visualizations based on our dataset and training results (all available in the `reports/figures/` directory).
+
+### 1. Data Distribution
+The dataset is naturally imbalanced. Since users accumulate many past favorites over time while only having a limited set of current favorites (active tracks), the majority of tracks in the dataset are classified as "Churned".
+![Track Churn Distribution](reports/figures/churn_distribution_improved.png)
+
+### 2. Feature Analysis & Selection
+While evaluating track metadata, obvious variables like track duration and global popularity did not provide a clean decision boundary for churn:
+![Popularity vs Duration](reports/figures/popularity_vs_duration_improved.png)
+
+To find the true predictors, we evaluated feature importance across multiple algorithms (ANOVA F-test, Random Forest, Decision Tree, Logistic Regression RFE). The consensus showed that historical engagement metrics (especially **medium-term rank scores**, the **change in rank over time**, and the **album's release age**) are by far the best indicators of a track churning.
+![Feature Agreement Across Methods](reports/figures/feature_selection_method_agreement.png)
+
+### 3. Model Evaluation (KNN)
+
+**Confusion Matrix**
+Our model prioritizes catching churned tracks, successfully identifying almost all of them (1058 True Positives vs. 15 False Negatives). However, it occasionally misclassifies active tracks as churned (104 False Positives). This behavior reflects how older active tracks begin to statistically mirror the behavior of churned ones right before they drop off the rotation.
+![KNN Confusion Matrix](reports/figures/knn_confusion_matrix.png)
+
+**ROC Curve**
+Having an Area Under the Curve (AUC) of 0.89, the model has a very strong ability to distinguish between active and churned tracks.
+![KNN ROC Curve](reports/figures/knn_roc_curve.png)
 
 ---
 
